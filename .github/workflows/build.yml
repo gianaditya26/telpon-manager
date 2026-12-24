@@ -1,4 +1,6 @@
+
 name: Build APK Pengelola Telpon
+
 on:
   push:
     branches: [main, master]
@@ -10,37 +12,82 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Buat proyek Android dan logo
+      - name: Buat Proyek Android dan Logo
+        shell: bash
         run: |
+          set -e
+
           M=proyek/app/src/main
-          mkdir -p $M/java/com/pengelola/telpon $M/assets $M/res/drawable $M/res/drawable-anydpi-v26
-          cp index.html $M/assets/
 
-          cat > proyek/settings.gradle <<'X'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          include ':app'
-          X
+          mkdir -p "$M/java/com/pengelola/telpon"
+          mkdir -p "$M/assets"
+          mkdir -p "$M/res/drawable"
+          mkdir -p "$M/res/drawable-anydpi-v26"
+          mkdir -p "$M/res/values"
 
-          cat > proyek/app/build.gradle <<'X'
-          plugins { id 'com.android.application' version '8.5.2' }
-          android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
+          HTML=$(find . -iname 'index*.htm*' \
+            -not -path './proyek/*' \
+            -not -path './.git/*' | head -n 1)
+
+          if [ -z "$HTML" ]; then
+            echo "::error::File index.html belum di-upload"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+
+          echo "Memakai file: $HTML"
+          cp "$HTML" "$M/assets/index.html"
+
+          cat > proyek/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
               }
+          }
+
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          include ':app'
+          EOF
+
+          cat > proyek/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+
+          cat > proyek/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
               namespace 'com.pengelola.telpon'
               compileSdk 34
+
               defaultConfig {
                   applicationId 'com.pengelola.telpon'
                   minSdk 24
@@ -48,81 +95,153 @@ jobs:
                   versionCode 1
                   versionName '1.0'
               }
-          }
-          X
 
-          cat > $M/AndroidManifest.xml <<'X'
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
+          cat > "$M/AndroidManifest.xml" <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
               <uses-permission android:name="android.permission.INTERNET"/>
-              <application android:label="Pengelola Telpon" android:icon="@drawable/ic_launcher"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true"
+
+              <application
+                  android:label="Pengelola Telpon"
+                  android:icon="@drawable/ic_launcher"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="true">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
                       android:configChanges="orientation|screenSize|keyboardHidden">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
-          X
+          EOF
 
-          cat > $M/java/com/pengelola/telpon/MainActivity.java <<'X'
+          cat > "$M/java/com/pengelola/telpon/MainActivity.java" <<'EOF'
           package com.pengelola.telpon;
 
           import android.app.Activity;
           import android.content.Intent;
-          
           import android.net.Uri;
           import android.os.Bundle;
           import android.view.View;
-          
-          import android.webkit.JavascriptInterface;
+          import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+          import android.webkit.JavascriptInterface;
           import android.widget.FrameLayout;
 
           public class MainActivity extends Activity {
+
               private WebView ui, web;
+              private String alamatTerakhir = "";
 
               @Override
               protected void onCreate(Bundle b) {
                   super.onCreate(b);
+
                   getWindow().setStatusBarColor(0xFF083D3A);
+
                   FrameLayout root = new FrameLayout(this);
+
                   ui = new WebView(this);
                   web = new WebView(this);
+
                   ui.getSettings().setJavaScriptEnabled(true);
-                  web.getSettings().setJavaScriptEnabled(true);
-                  web.getSettings().setDomStorageEnabled(true);
+                  ui.getSettings().setDomStorageEnabled(true);
+
+                  WebSettings settings = web.getSettings();
+
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setLoadWithOverviewMode(true);
+                  settings.setUseWideViewPort(true);
+                  settings.setAllowFileAccess(false);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(true);
+
+                  web.setWebChromeClient(new WebChromeClient());
                   web.setVisibility(View.GONE);
+
                   web.setWebViewClient(new WebViewClient() {
+
                       @Override
-                      public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                          if (url.startsWith("http")) return false;
+                      public boolean shouldOverrideUrlLoading(
+                          WebView view, String url
+                      ) {
+                          Uri uri = Uri.parse(url);
+                          String scheme = uri.getScheme();
+
+                          if ("http".equalsIgnoreCase(scheme) ||
+                              "https".equalsIgnoreCase(scheme)) {
+                              return false;
+                          }
+
                           try {
-                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                          } catch (Exception e) { }
+                              startActivity(
+                                  new Intent(Intent.ACTION_VIEW, uri)
+                              );
+                          } catch (Exception e) {}
+
                           return true;
                       }
                   });
+
                   ui.addJavascriptInterface(new Jembatan(), "Android");
+
                   root.addView(ui);
                   root.addView(web);
+
                   setContentView(root);
+
                   ui.loadUrl("file:///android_asset/index.html");
               }
 
               class Jembatan {
+
                   @JavascriptInterface
                   public void buka(final String link, final float atas) {
+
                       runOnUiThread(() -> {
-                          float d = getResources().getDisplayMetrics().density;
-                          FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1);
-                          p.setMargins(0, (int) (atas * d), 0, 0);
+
+                          if (link == null ||
+                              !(link.startsWith("http://") ||
+                                link.startsWith("https://"))) {
+                              return;
+                          }
+
+                          float density = getResources()
+                              .getDisplayMetrics().density;
+
+                          FrameLayout.LayoutParams p =
+                              new FrameLayout.LayoutParams(-1, -1);
+
+                          p.setMargins(
+                              0,
+                              (int)(atas * density),
+                              0,
+                              0
+                          );
+
                           web.setLayoutParams(p);
                           web.setVisibility(View.VISIBLE);
-                          if (web.getUrl() == null) web.loadUrl(link);
+
+                          if (!link.equals(alamatTerakhir)) {
+                              alamatTerakhir = link;
+                              web.loadUrl(link);
+                          }
                       });
                   }
 
@@ -134,60 +253,96 @@ jobs:
 
               @Override
               public void onBackPressed() {
-                  if (web.canGoBack()) web.goBack();
-                  else super.onBackPressed();
+
+                  if (web.getVisibility() == View.VISIBLE &&
+                      web.canGoBack()) {
+                      web.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
           }
-          X
+          EOF
 
           D='M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z'
-          cat > $M/res/drawable/ic_launcher.xml <<X
+
+          cat > "$M/res/drawable/ic_launcher.xml" <<EOF
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#0B6E69" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#FFD166" android:pathData="M20,54a34,34 0,1 0,68 0a34,34 0,1 0,-68 0"/>
-              <group android:translateX="30" android:translateY="30" android:scaleX="2" android:scaleY="2">
-                  <path android:fillColor="#083D3A" android:pathData="$D"/>
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#0B6E69"
+                  android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#FFD166"
+                  android:pathData="M20,54a34,34 0,1 0,68 0a34,34 0,1 0,-68 0"/>
+              <group android:translateX="30"
+                  android:translateY="30"
+                  android:scaleX="2"
+                  android:scaleY="2">
+                  <path android:fillColor="#083D3A"
+                      android:pathData="$D"/>
               </group>
           </vector>
-          X
+          EOF
 
-          cat > $M/res/drawable/ic_fg.xml <<X
+          cat > "$M/res/drawable/ic_fg.xml" <<EOF
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#FFD166" android:pathData="M22,54a32,32 0,1 0,64 0a32,32 0,1 0,-64 0"/>
-              <group android:translateX="30" android:translateY="30" android:scaleX="2" android:scaleY="2">
-                  <path android:fillColor="#083D3A" android:pathData="$D"/>
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#FFD166"
+                  android:pathData="M22,54a32,32 0,1 0,64 0a32,32 0,1 0,-64 0"/>
+              <group android:translateX="30"
+                  android:translateY="30"
+                  android:scaleX="2"
+                  android:scaleY="2">
+                  <path android:fillColor="#083D3A"
+                      android:pathData="$D"/>
               </group>
           </vector>
-          X
+          EOF
 
-          mkdir -p $M/res/values
-          echo '<resources><color name="ic_bg">#0B6E69</color></resources>' > $M/res/values/colors.xml
+          echo '<resources><color name="ic_bg">#0B6E69</color></resources>' \
+            > "$M/res/values/colors.xml"
 
-          cat > $M/res/drawable-anydpi-v26/ic_launcher.xml <<'X'
+          cat > "$M/res/drawable-anydpi-v26/ic_launcher.xml" <<'EOF'
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
               <background android:drawable="@color/ic_bg"/>
               <foreground android:drawable="@drawable/ic_fg"/>
           </adaptive-icon>
-          X
+          EOF
 
       - name: Build APK
         run: gradle -p proyek assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: Pengelola-Telpon-APK
           path: proyek/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
-      - name: Buat release dan link download
+      - name: Buat Release dan Link Download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+
           cp proyek/app/build/outputs/apk/debug/app-debug.apk Pengelola-Telpon.apk
+
           TAG="v1.0-${{ github.run_number }}"
-          gh release create "$TAG" Pengelola-Telpon.apk --target "$GITHUB_SHA" --title "Pengelola Telpon $TAG" --notes "APK Pengelola Telpon" --latest
+
+          gh release create "$TAG" Pengelola-Telpon.apk \
+            --target "$GITHUB_SHA" \
+            --title "Pengelola Telpon $TAG" \
+            --notes "APK Pengelola Telpon - Mendukung HTTP dan HTTPS" \
+            --latest
+
           URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/Pengelola-Telpon.apk"
+
           echo "## [Download APK]($URL)" >> "$GITHUB_STEP_SUMMARY"
           echo "$URL" >> "$GITHUB_STEP_SUMMARY"
+
           echo "Link download: $URL"
