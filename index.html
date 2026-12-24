@@ -1,127 +1,77 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pengelola Telpon</title>
-
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;overflow:hidden}
-body{background:#E8EEEC;color:#083D3A;font-family:system-ui,sans-serif}
-.layar{height:100%;padding:12px;display:grid;gap:10px}
-.card{border-radius:24px;padding:16px;background:#fff;box-shadow:0 4px 14px #083d3a14}
-.hijau{background:#0B6E69;color:#fff}
-.kuning{background:#FFD166}
-.mint{background:#BFE5E1}
-svg{fill:currentColor}
-#loading{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr 1fr;animation:masuk .4s}
-#loading .card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.lebar{grid-column:1/-1}
-#loading svg{width:96px;height:96px;animation:dering 1.5s infinite}
-.bar{width:100%;height:10px;margin-top:14px;border-radius:9px;background:#E8EEEC;overflow:hidden}
-.bar i{display:block;height:100%;background:#0B6E69;transform-origin:left;animation:isi 3s ease-in-out forwards}
-#utama{display:none;padding:0;gap:0;grid-template-rows:auto 1fr;animation:masuk .4s}
-.atas{margin:8px;padding:8px 10px;border-radius:16px;display:flex;align-items:center;gap:8px}
-.atas svg{width:20px;height:20px;color:#FFD166}
-h2{flex:1;font-size:14px}
-.chip{font:11px system-ui,sans-serif;padding:4px 8px;border:0;border-radius:9px;background:#FFD166;color:#083D3A}
-#web{min-height:0;background:#fff}
-iframe{width:100%;height:100%;border:0}
-@keyframes dering{0%,40%,100%{transform:rotate(0)}10%,30%{transform:rotate(15deg)}20%{transform:rotate(-15deg)}}
-@keyframes isi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes masuk{from{opacity:0}to{opacity:1}}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{background:#E8EEEC;color:#083D3A;font-family:system-ui,sans-serif}
+  .layar{height:100%;padding:12px;display:grid;gap:10px}
+  .card{border-radius:24px;padding:16px;background:#fff;box-shadow:0 4px 14px #083d3a14}
+  .hijau{background:#0B6E69;color:#fff}.kuning{background:#FFD166}.mint{background:#BFE5E1}
+  svg{fill:currentColor}
+  #loading{grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr 1fr;animation:masuk .4s}
+  #loading .card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .lebar{grid-column:1/-1}
+  #loading svg{width:96px;height:96px;animation:dering 1.5s infinite}
+  .bar{width:100%;height:10px;margin-top:14px;border-radius:9px;background:#E8EEEC;overflow:hidden}
+  .bar i{display:block;height:100%;background:#0B6E69;transform-origin:left;animation:isi 3s ease-in-out forwards}
+  #utama{display:none;padding:0;gap:0;grid-template-rows:auto 1fr;animation:masuk .4s}
+  .atas{margin:8px;padding:8px 10px;border-radius:16px;display:flex;align-items:center;gap:8px}
+  .atas svg{width:20px;height:20px;color:#FFD166}
+  h2{flex:1;font-size:14px}
+  .chip{font:11px system-ui,sans-serif;padding:4px 8px;border:0;border-radius:9px;background:#FFD166;color:#083D3A}
+  #web{min-height:0;background:#fff}
+  iframe{width:100%;height:100%;border:0}
+  @keyframes dering{0%,40%,100%{transform:rotate(0)}10%,30%{transform:rotate(15deg)}20%{transform:rotate(-15deg)}}
+  @keyframes isi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes masuk{from{opacity:0}to{opacity:1}}
 </style>
 </head>
-
 <body>
+  <section class="layar" id="loading">
+    <div class="card hijau lebar"><svg viewBox="0 0 24 24"><path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/></svg></div>
+    <div class="card lebar"><h1>Pengelola Telpon</h1><div class="bar"><i></i></div></div>
+    <div class="card kuning"><b>Versi 1</b></div>
+    <div class="card mint"><b>Memuat…</b></div>
+  </section>
 
-<section class="layar" id="loading">
-<div class="card hijau lebar">
-<svg viewBox="0 0 24 24">
-<path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c.27,-.27 .67,-.36 1.02,-.24 1.12,.37 2.33,.57 3.57,.57 .55,0 1,.45 1,1V20c0,.55 -.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-.55 .45,-1 1,-1h3.5c.55,0 1,.45 1,1 0,1.25 .2,2.45 .57,3.57 .11,.35 .03,.74 -.25,1.02z"/>
-</svg>
-</div>
-<div class="card lebar">
-<h1>Pengelola Telpon</h1>
-<div class="bar"><i></i></div>
-</div>
-<div class="card kuning"><b>Versi 1</b></div>
-<div class="card mint"><b>Memuat…</b></div>
-</section>
-
-<main class="layar" id="utama">
-<header class="hijau atas">
-<svg viewBox="0 0 24 24">
-<path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c.27,-.27 .67,-.36 1.02,-.24 1.12,.37 2.33,.57 3.57,.57 .55,0 1,.45 1,1V20c0,.55 -.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-.55 .45,-1 1,-1h3.5c.55,0 1,.45 1,1 0,1.25 .2,2.45 .57,3.57z"/>
-</svg>
-<h2>Pengelola Telpon</h2>
-<span class="chip">Versi 1</span>
-<span class="chip" id="status">Online</span>
-<button class="chip" onclick="muatUlang()">↻</button>
-</header>
-<div id="web"></div>
-</main>
+  <main class="layar" id="utama">
+    <header class="hijau atas"><svg viewBox="0 0 24 24"><path d="M6.62,10.79c1.44,2.83 3.76,5.14 6.59,6.59l2.2,-2.2c0.27,-0.27 0.67,-0.36 1.02,-0.24 1.12,0.37 2.33,0.57 3.57,0.57 0.55,0 1,0.45 1,1V20c0,0.55 -0.45,1 -1,1 -9.39,0 -17,-7.61 -17,-17 0,-0.55 0.45,-1 1,-1h3.5c0.55,0 1,0.45 1,1 0,1.25 0.2,2.45 0.57,3.57 0.11,0.35 0.03,0.74 -0.25,1.02l-2.2,2.2z"/></svg><h2>Pengelola Telpon</h2><span class="chip">Versi 1</span><span class="chip" id="status">Online</span><button class="chip" onclick="muatUlang()">↻</button></header>
+    <div id="web"></div>
+  </main>
 
 <script>
+  // ▼▼▼ MASUKKAN LINK KAMU DI SINI ▼▼▼
+  const LINK = "https://kingbokep.tv";
+  // ▲▲▲ -------------------------- ▲▲▲
 
-// GANTI LINK WEBSITE DI SINI
-// Bisa menggunakan HTTP maupun HTTPS
+  const el = id => document.getElementById(id);
+  const atas = () => el("web").getBoundingClientRect().top;
 
-const LINK = "http://avtub.net";
+  function cekStatus(){ el("status").textContent = navigator.onLine ? "Online" : "Offline"; }
+  addEventListener("online", cekStatus);
+  addEventListener("offline", cekStatus);
+  addEventListener("resize", () => { if (window.Android && el("utama").style.display) Android.buka(LINK, atas()); });
 
-const el = id => document.getElementById(id);
+  function muatUlang(){
+    if (window.Android) Android.muatUlang();
+    else { const f = document.querySelector("iframe"); f.src = f.src; }
+  }
 
-function cekStatus(){
-el("status").textContent = navigator.onLine ? "Online" : "Offline";
-}
-
-addEventListener("online",cekStatus);
-addEventListener("offline",cekStatus);
-
-function bukaWebsite(){
-
-if(!/^https?:\/\//i.test(LINK)){
-alert("Alamat website harus menggunakan http:// atau https://");
-return;
-}
-
-if(window.Android && typeof Android.buka === "function"){
-Android.buka(LINK,el("web").getBoundingClientRect().top);
-return;
-}
-
-const f=document.createElement("iframe");
-f.src=LINK;
-el("web").replaceChildren(f);
-
-}
-
-function muatUlang(){
-
-if(window.Android && typeof Android.muatUlang === "function"){
-Android.muatUlang();
-}else{
-const f=document.querySelector("iframe");
-if(f) f.src=f.src;
-}
-
-}
-
-addEventListener("resize",()=>{
-if(window.Android && typeof Android.buka === "function"){
-Android.buka(LINK,el("web").getBoundingClientRect().top);
-}
-});
-
-setTimeout(()=>{
-el("loading").style.display="none";
-el("utama").style.display="grid";
-cekStatus();
-bukaWebsite();
-},3000);
-
+  setTimeout(() => {
+    el("loading").style.display = "none";
+    el("utama").style.display = "grid";
+    cekStatus();
+    if (window.Android) Android.buka(LINK, atas());   // di APK
+    else {                                            // pratinjau di browser
+      const f = document.createElement("iframe");
+      f.src = LINK === "https://kingbokep.tv" ? LINK + "/webhp?igu=1" : LINK;
+      el("web").appendChild(f);
+    }
+  }, 3000);
 </script>
 </body>
 </html>
